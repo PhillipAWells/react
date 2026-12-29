@@ -28,10 +28,17 @@
 
 ## Project
 
-Shared React components, authentication and module federation utilities.
+Shared React components, authentication and module federation utilities: three independent packages in `packages/`.
 
 - Check: `sh scripts/check.sh`
+- Root scripts: `yarn build`, `yarn lint`, `yarn test`, `yarn format`, `yarn format:check`
+- Browser check of the verified loader: `sh scripts/check.project.sh`
+- Registry contract: `schema/federation-registry.graphql`. Keep the client documents valid against it.
+- URL policy and integrity cases: `testdata/vectors/`. Change the vectors with the rule; other implementations depend on them.
+- `loadVerifiedModule` is the only way remote code runs. Add no other loader and no fallback.
+- This repository is public: put no private names, hosts, addresses or local paths in tracked files.
 
 ## Read on demand
 
 - `README.md`: before changing installation or usage.
+- `packages/<name>/SPEC.md`: before changing a package's behaviour.

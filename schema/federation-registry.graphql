@@ -1,0 +1,76 @@
+"""
+Queries a federation client sends to a module registry.
+"""
+type Query {
+	"""
+	The newest version of a module that satisfies the range, or null when there is none or the caller may not see it.
+	"""
+	module(
+		"Exact module name."
+		name: String!
+		"Semantic version range, resolved by the server. Omitted: the newest version."
+		range: String
+	): FederationModule
+
+	"""
+	A page of the modules the caller may see.
+	"""
+	modules(
+		"Restricts the result."
+		filter: ModuleFilter
+		"Largest number of modules to return."
+		first: Int = 20
+		"Cursor of the previous page: its endCursor."
+		after: String
+	): ModuleConnection!
+}
+
+"""
+Restrictions on a module listing.
+"""
+input ModuleFilter {
+	"Text to search for."
+	search: String
+	"Only modules with this tag."
+	tag: String
+}
+
+"""
+One published version of a remote module.
+"""
+type FederationModule {
+	"Module name."
+	name: String!
+	"Semantic version of this publication."
+	version: String!
+	"Absolute URL of the single ES module file."
+	entryUrl: String!
+	"Subresource Integrity token of the file: one sha256, sha384 or sha512 digest."
+	integrity: String!
+	"Names of the exports a host may load."
+	exposes: [String!]!
+	"Human-readable description."
+	description: String
+	"Labels for filtering."
+	tags: [String!]!
+}
+
+"""
+A page of modules.
+"""
+type ModuleConnection {
+	"Modules of this page."
+	nodes: [FederationModule!]!
+	"Position of this page."
+	pageInfo: PageInfo!
+}
+
+"""
+Cursor pagination state.
+"""
+type PageInfo {
+	"Whether another page follows."
+	hasNextPage: Boolean!
+	"Cursor to pass as after for the next page."
+	endCursor: String
+}
