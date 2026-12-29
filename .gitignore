@@ -34,3 +34,8 @@ coverage/
 !.yarn/sdks
 !.yarn/versions
 # <<< baseline
+
+# Vitest browser output and temporary test fixtures
+.vitest/
+__screenshots__/
+.tmp-fixture-*/
