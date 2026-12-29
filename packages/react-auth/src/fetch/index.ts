@@ -1,3 +1,5 @@
+import { AuthError } from '../errors/index.js';
+
 export interface AuthFetchOptions {
 	/** Exact origins that may receive the token. Defaults to the page's own origin. */
 	allowedOrigins?: readonly string[];
@@ -20,6 +22,10 @@ function resolve(input: RequestInfo | URL): URL | null {
  * A caller's own `Authorization` header is kept.
  */
 export function createAuthFetch(getAccessToken: () => Promise<string | null>, options: AuthFetchOptions = {}): typeof fetch {
+	// A string has `includes` too, and would give the token to origins that are substrings of it.
+	if (options.allowedOrigins !== undefined && !Array.isArray(options.allowedOrigins)) {
+		throw new AuthError('allowedOrigins must be an array of origins', 'INVALID_CONFIG');
+	}
 	return async (input, init) => {
 		const send = options.fetch ?? fetch;
 		const url = resolve(input);

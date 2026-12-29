@@ -24,18 +24,36 @@ export function createModuleCache(client: FederationRegistryClient, settings: Lo
 	const namespaces = new Map<string, Promise<Record<string, unknown>>>();
 	const components = new Map<string, { component: RemoteLazy; failed: boolean }>();
 
+	const listeners = new Set<() => void>();
+	let evictions = 0;
+
 	async function load(name: string, range: string | undefined, exportName: string): Promise<unknown> {
-		const found = await once(metadata, JSON.stringify([name, range]), () => client.getModule(name, range));
-		if (found.name !== name) throw new ModuleLoadError(`Registry answered "${name}" with another module`);
-		if (!found.exposes.includes(exportName)) throw new ModuleLoadError(`Module "${name}" does not expose "${exportName}"`);
-		const key = JSON.stringify([found.name, found.version, found.integrity, found.entryUrl]);
-		const namespace = await once(namespaces, key, () =>
-			loadVerifiedNamespace({ ...settings, url: found.entryUrl, integrity: found.integrity }, dependencies),
-		);
-		return readExport(namespace, exportName);
+		const metadataKey = JSON.stringify([name, range]);
+		const query = once(metadata, metadataKey, () => client.getModule(name, range));
+		const found = await query;
+		try {
+			if (found.name !== name) throw new ModuleLoadError(`Registry answered "${name}" with another module`);
+			if (!found.exposes.includes(exportName)) throw new ModuleLoadError(`Module "${name}" does not expose "${exportName}"`);
+			const key = JSON.stringify([found.name, found.version, found.integrity, found.entryUrl]);
+			const namespace = await once(namespaces, key, () =>
+				loadVerifiedNamespace({ ...settings, url: found.entryUrl, integrity: found.integrity }, dependencies),
+			);
+			return readExport(namespace, exportName);
+		} catch (error) {
+			// The answer may be what is wrong: ask again next time, unless someone already has.
+			if (metadata.get(metadataKey) === query) metadata.delete(metadataKey);
+			throw error;
+		}
 	}
 
 	return {
+		/** Calls `listener` after failed components have been forgotten. */
+		subscribe: (listener: () => void): (() => void) => {
+			listeners.add(listener);
+			return () => void listeners.delete(listener);
+		},
+		/** Changes each time failed components are forgotten. */
+		evictions: (): number => evictions,
 		component(name: string, range: string | undefined, exportName: string): RemoteLazy {
 			const key = JSON.stringify([name, range, exportName]);
 			let entry = components.get(key);
@@ -61,9 +79,14 @@ export function createModuleCache(client: FederationRegistryClient, settings: Lo
 		 * dropping them at once would make React's own re-render start the load again, endlessly.
 		 */
 		evictFailed(): void {
+			let evicted = false;
 			for (const [key, entry] of components) {
-				if (entry.failed) components.delete(key);
+				if (entry.failed) evicted = components.delete(key);
 			}
+			if (!evicted) return;
+			evictions++;
+			// Hook callers above the boundary must render again to get the new component.
+			for (const listener of listeners) listener();
 		},
 	};
 }

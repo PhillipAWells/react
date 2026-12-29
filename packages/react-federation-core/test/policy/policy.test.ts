@@ -17,6 +17,11 @@ describe('URL policy vectors', () => {
 		expect(() => checkUrl(url, allowedOrigins)).toThrowError(expect.objectContaining({ code: 'ORIGIN_ERROR', reason }) as Error);
 	});
 
+	it('does not match substrings of a string allowlist', () => {
+		const list = 'https://cdn.example.com.evil.example' as unknown as string[];
+		expect(() => checkUrl('https://cdn.example.com/a', list)).toThrow(OriginError);
+	});
+
 	it('quotes no credentials in errors', () => {
 		for (const url of ['https://bob:hunter2@cdn.example.com/a', 'http://bob:hunter2@cdn.example.com/a', 'bob:hunter2']) {
 			const error = (() => {

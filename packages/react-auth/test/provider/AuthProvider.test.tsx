@@ -161,6 +161,23 @@ describe('AuthProvider', () => {
 		expect(refresh).not.toHaveBeenCalled();
 	});
 
+	it.each(['sessionStorage', 'localStorage'] as const)(
+		'opens no iframe for a session removed from %s by someone else',
+		async (storageType) => {
+			vi.useFakeTimers({ shouldAdvanceTime: true });
+			vi.stubGlobal('fetch', async () => new Response('', { status: 500 }));
+			window[storageType].setItem(STORE_KEY, user(120).toStorageString());
+			const { result } = setup({ storageType });
+			await loaded(result);
+			const append = vi.spyOn(window.document.body, 'appendChild');
+			window[storageType].removeItem(STORE_KEY);
+			await act(() => vi.advanceTimersByTimeAsync(70_000));
+			expect(append.mock.calls.filter(([node]) => node instanceof HTMLIFrameElement)).toEqual([]);
+			expect(result.current.error?.message).toBe('No silent_redirect_uri configured');
+			vi.unstubAllGlobals();
+		},
+	);
+
 	it('forwards sign-in, sign-out and clearing', async () => {
 		store(user(3600));
 		const redirect = vi.spyOn(UserManager.prototype, 'signinRedirect').mockResolvedValue();

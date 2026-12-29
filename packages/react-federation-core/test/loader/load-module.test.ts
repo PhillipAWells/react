@@ -60,6 +60,14 @@ describe('loadVerifiedModule', () => {
 		expect(deps.fetch).not.toHaveBeenCalled();
 	});
 
+	it.each([undefined, null, 'https://cdn.example.com.evil.example'])('requests nothing when allowedOrigins is %s', async (value) => {
+		const deps = dependencies();
+		const untyped = { ...options, allowedOrigins: value as unknown as string[] };
+		await expect(loadVerifiedModule(untyped, deps)).rejects.toThrow(OriginError);
+		expect(deps.fetch).not.toHaveBeenCalled();
+		expect(deps.evaluate).not.toHaveBeenCalled();
+	});
+
 	it('times out and aborts the request', async () => {
 		let signal: AbortSignal | undefined;
 		const evaluate = vi.fn();

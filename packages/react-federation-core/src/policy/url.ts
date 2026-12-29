@@ -28,6 +28,9 @@ export function checkUrl(url: string, allowedOrigins?: readonly string[]): URL {
 	}
 	if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && LOOPBACK.has(parsed.hostname))) throw reject('scheme');
 	if (parsed.username || parsed.password) throw reject('userinfo');
-	if (allowedOrigins && !allowedOrigins.includes(parsed.origin)) throw reject('origin', `: ${parsed.origin}`);
+	// A string has `includes` too, and would match substrings.
+	if (allowedOrigins !== undefined && !(Array.isArray(allowedOrigins) && allowedOrigins.includes(parsed.origin))) {
+		throw reject('origin', `: ${parsed.origin}`);
+	}
 	return parsed;
 }

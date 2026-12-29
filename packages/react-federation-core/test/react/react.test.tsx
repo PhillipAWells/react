@@ -90,6 +90,50 @@ describe('RemoteComponent', () => {
 		expect(onError).toHaveBeenCalledOnce();
 	});
 
+	it('can retry when the hook is called above the boundary', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		load.mockRejectedValueOnce(new Error('offline'));
+		function Shop() {
+			const Loaded = useFederatedModule('shop');
+			return (
+				<RemoteErrorBoundary fallback={(_error, reset) => <button onClick={reset}>retry</button>}>
+					<Suspense fallback="loading">
+						<Loaded />
+					</Suspense>
+				</RemoteErrorBoundary>
+			);
+		}
+		render(<Shop />, { wrapper });
+		const retry = await screen.findByText('retry');
+		// Eviction alone must not start another load.
+		await act(async () => {});
+		expect(load).toHaveBeenCalledOnce();
+		fireEvent.click(retry);
+		expect(await screen.findByText('hello world')).toBeDefined();
+		expect(load).toHaveBeenCalledTimes(2);
+	});
+
+	const good = module('shop');
+	it.each([
+		['another name', { ...good, name: 'someone-else' }, { default: Hello }],
+		['a missing exposes entry', { ...good, exposes: [] }, { default: Hello }],
+		['a failed download', good, new Error('404')],
+		['a missing export', good, {}],
+	])('queries the registry again after %s', async (_name, first, outcome) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		// The first answer is stale; the retry must see the republished module.
+		registry.mockImplementationOnce(async () => answer({ module: { ...first, integrity: 'old' } }));
+		load.mockImplementation(async ({ integrity }) => {
+			if (integrity !== 'old') return { default: Hello };
+			if (outcome instanceof Error) throw outcome;
+			return outcome;
+		});
+		render(<RemoteComponent name="shop" errorFallback={(_error, reset) => <button onClick={reset}>retry</button>} />, { wrapper });
+		fireEvent.click(await screen.findByText('retry'));
+		expect(await screen.findByText('hello world')).toBeDefined();
+		expect(registry).toHaveBeenCalledTimes(2);
+	});
+
 	it.each([
 		['liar', 'default'],
 		['shop', 'hidden'],
@@ -138,11 +182,15 @@ describe('FederationProvider', () => {
 		await act(async () => {});
 		expect(load).toHaveBeenCalledOnce();
 
-		rerender(tree({ allowedOrigins: ['https://cdn2.example.com'] }));
+		// Changes accumulate, so that each step alters exactly one value.
+		const change: Partial<FederationConfig> = { allowedOrigins: ['https://cdn2.example.com'] };
+		rerender(tree(change));
 		await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
-		rerender(tree({ getAccessToken: async () => 'other' }));
+		change.getAccessToken = async () => 'other';
+		rerender(tree(change));
 		await waitFor(() => expect(load).toHaveBeenCalledTimes(3));
-		rerender(tree({ shared: { 'host-lib': {} } }));
+		change.shared = { 'host-lib': {} };
+		rerender(tree(change));
 		await waitFor(() => expect(load).toHaveBeenCalledTimes(4));
 	});
 

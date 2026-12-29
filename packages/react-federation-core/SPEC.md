@@ -29,6 +29,8 @@ HTTP errors, GraphQL errors, invalid JSON, a wrong response shape and timeout (d
 4. `userinfo`: a user name or password.
 5. `origin`: the serialised origin is not exactly an entry of `allowedOrigins`. Entries are not normalised, so write them as `https://host[:port]`: lower case, punycode, no default port, no trailing slash. No wildcards.
 
+Without `allowedOrigins` the `origin` check is skipped. A value that is given but is not an array allows no origin.
+
 Parsing follows the WHATWG URL standard.
 
 ## Integrity
@@ -41,7 +43,7 @@ Shared cases for both rules are in [`testdata/vectors/`](https://github.com/Phil
 
 `loadVerifiedModule(options)` is the only loader. `LoadModuleOptions`: `url`, `integrity`, `allowedOrigins` (`VerifiedModuleSource`), `shared?`, `timeoutMs?` (10000), `maxModuleBytes?` (5 MiB), plus `exportName`. An optional second argument, `LoaderDependencies`, replaces `fetch` and evaluation for tests; do not use it in production.
 
-1. Check the URL against the policy.
+1. Check the URL against the policy. `allowedOrigins` is mandatory: anything but an array is refused with `OriginError` (`origin`).
 2. Fetch with `credentials: 'omit'`, `redirect: 'error'`, `referrerPolicy: 'no-referrer'`, a timeout and a size limit. No `Authorization` header.
 3. Verify the integrity of the received bytes.
 4. Publish the shared modules, `import()` a Blob URL of those bytes and revoke it.
@@ -62,7 +64,8 @@ One ES module file with no imports. Each shared specifier is replaced by a shim 
 `FederationProvider` (`FederationProviderProps`) takes `config: FederationConfig`: `registryUrl`, `allowedOrigins`, `getAccessToken?`, `shared?`, `timeoutMs?`, `maxModuleBytes?`.
 
 - Metadata and modules are cached per provider, one load per module version. A change of any value, or of the identity of `getAccessToken` or a shared module, empties the cache. New objects with equal values do not.
-- Failed loads are not kept. A failed lazy component is replaced once a `RemoteErrorBoundary` has caught its error. With another error boundary it stays failed until the configuration changes.
+- Failed loads are not kept. When the name, `exposes`, download, verification, evaluation or export check fails, the registry's answer is dropped too, so the next attempt queries it again.
+- A failed lazy component is replaced once a `RemoteErrorBoundary` has caught its error, and callers of `useFederatedModule` render again to receive the new one. The boundary may therefore be below the hook call. With another error boundary it stays failed until the configuration changes.
 - Unmounting does not abort a shared load.
 
 | Export                                              | Contract                                                                                                                                                                           |

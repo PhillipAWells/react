@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
-import { ModuleLoadError } from '../errors/index.js';
+import { ModuleLoadError, OriginError } from '../errors/index.js';
 import { verifyIntegrity } from '../policy/integrity.js';
 import { checkUrl } from '../policy/url.js';
 import { provideShared, type SharedModules } from './shared/index.js';
@@ -72,6 +72,8 @@ export async function loadVerifiedNamespace(
 	options: LoadModuleOptions,
 	dependencies: LoaderDependencies = {},
 ): Promise<Record<string, unknown>> {
+	// `checkUrl` allows any origin without a list, so an untyped caller must not omit it.
+	if (!Array.isArray(options.allowedOrigins)) throw new OriginError('allowedOrigins must be an array of origins', 'origin');
 	const url = checkUrl(options.url, options.allowedOrigins);
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const controller = new AbortController();

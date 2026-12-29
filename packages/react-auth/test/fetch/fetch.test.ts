@@ -59,6 +59,11 @@ describe('createAuthFetch', () => {
 		expect(own.token).not.toHaveBeenCalled();
 	});
 
+	it.each([`${API}.evil.example`, null])('refuses allowedOrigins %s, which is not an array', (value) => {
+		const options = { allowedOrigins: value as unknown as string[] };
+		expect(() => createAuthFetch(async () => 'tok', options)).toThrowError(expect.objectContaining({ code: 'INVALID_CONFIG' }) as Error);
+	});
+
 	it('uses the global fetch and tolerates a missing token', async () => {
 		const send = vi.fn(async () => new Response());
 		vi.stubGlobal('fetch', send);
