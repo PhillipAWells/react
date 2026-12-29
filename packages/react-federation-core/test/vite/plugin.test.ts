@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { provideShared } from '../../src/loader/shared/index.js';
 import { buildRemote } from '../browser/build-remote.js';
@@ -52,7 +52,7 @@ describe('federatedRemote', () => {
 		const host = { react: require('react') as object, 'react/jsx-runtime': require('react/jsx-runtime') as object };
 		await buildRemote(join(out, 'all'), { entry: 'all.ts', fileName: 'all.mjs' }, root);
 		provideShared(host);
-		const built = (await import(/* @vite-ignore */ join('file://', out, 'all/all.mjs'))) as Record<string, object>;
+		const built = (await import(/* @vite-ignore */ pathToFileURL(join(out, 'all/all.mjs')).href)) as Record<string, object>;
 		// The build reads React's production exports; the development build has more.
 		const development = ['act', 'captureOwnerStack'];
 		for (const [name, namespace] of [
@@ -67,7 +67,7 @@ describe('federatedRemote', () => {
 	it('takes an ES-module-only shared dependency from the host', async () => {
 		await buildRemote(join(out, 'esm'), { entry: 'esm.ts', shared: ['esm-only'], fileName: 'esm.mjs' }, root);
 		provideShared({ 'esm-only': { greet: 40, default: 2 } });
-		const built = (await import(/* @vite-ignore */ join('file://', out, 'esm/esm.mjs'))) as { sum: number };
+		const built = (await import(/* @vite-ignore */ pathToFileURL(join(out, 'esm/esm.mjs')).href)) as { sum: number };
 		expect(built.sum).toBe(42);
 	});
 

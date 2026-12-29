@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ListModulesParams, ModulePage } from '../client/registry-client.js';
 import type { RemoteLazy } from './cache.js';
 import { useFederation } from './context.js';
@@ -13,6 +13,7 @@ export interface UseFederatedModuleOptions {
 /** A lazy component for a remote export. Render it inside `Suspense` and an error boundary. */
 export function useFederatedModule(name: string, options: UseFederatedModuleOptions = {}): RemoteLazy {
 	const { cache } = useFederation();
+	useSyncExternalStore(cache.subscribe, cache.evictions, cache.evictions);
 	return cache.component(name, options.range, options.exportName ?? 'default');
 }
 

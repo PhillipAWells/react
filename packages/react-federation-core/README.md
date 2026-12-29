@@ -60,7 +60,7 @@ function Catalogue() {
 }
 ```
 
-`useFederatedModule` needs a `Suspense` boundary below `FederationProvider`. A failed load is retried after a `RemoteErrorBoundary` has caught it.
+`useFederatedModule` needs a `Suspense` boundary below `FederationProvider`. A failed load is retried after a `RemoteErrorBoundary` has caught it: the retry queries the registry again. The boundary can be in the component that calls the hook, as above, or around it.
 
 ## Building a remote
 

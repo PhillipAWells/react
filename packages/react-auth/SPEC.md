@@ -24,6 +24,7 @@ Behaviour:
 - The callback parameters are removed from the address before the code is exchanged.
 - A failed or refused callback sets `error` and ends loading. A popup window stays loading until it closes.
 - Tokens are refreshed shortly before and after expiry, and by `getAccessToken`. All share one request in flight. Without a refresh token nothing is refreshed.
+- Iframe renewal is disabled. If the stored session has been removed by something else (for example another tab, with `localStorage`), the next timed refresh fails and sets `error`.
 
 ## `useAuth(): AuthContextValue`
 
@@ -41,7 +42,7 @@ Throws `AuthError` (`OUTSIDE_PROVIDER`) outside the provider.
 
 ## `createAuthFetch(getAccessToken, options?: AuthFetchOptions): typeof fetch`
 
-- `allowedOrigins`: exact serialised origins, such as `https://api.example.com`. Default: the page's origin; without `window`, none.
+- `allowedOrigins`: exact serialised origins, such as `https://api.example.com`. Default: the page's origin; without `window`, none. A value that is not an array throws `AuthError` (`INVALID_CONFIG`).
 - `fetch`: the function that sends. Default: the global `fetch`.
 
 The URL is resolved as `fetch` resolves it, for string, `URL` and `Request` inputs. `Authorization: Bearer <token>` is added only when its origin is allowed, the request has no `Authorization` header and the token is not `null`; `getAccessToken` is not called otherwise. Other headers are kept. Unparsable URLs are passed on unchanged.

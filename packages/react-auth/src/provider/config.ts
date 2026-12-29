@@ -50,6 +50,9 @@ export function createUserManager(config: KeycloakAuthConfig): UserManager {
 		response_type: 'code',
 		// The library's own renewal would refresh beside ours; see session.ts.
 		automaticSilentRenew: false,
+		// Empty, not absent (that means `redirect_uri`): `signinSilent` then throws instead of
+		// opening an iframe when the stored session is gone, for example cleared by another tab.
+		silent_redirect_uri: '',
 		validateSubOnSilentRenew: true,
 	};
 	if (typeof window !== 'undefined') {
