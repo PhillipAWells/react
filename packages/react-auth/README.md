@@ -7,6 +7,8 @@ OpenID Connect Authorization Code + PKCE authentication for React, built on [`oi
 
 ## Installation
 
+Version 4.0.0 is not released yet. Once released:
+
 ```sh
 npm install @pawells/react-auth react
 ```

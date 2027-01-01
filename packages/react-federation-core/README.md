@@ -9,6 +9,8 @@ Read [what verification does not protect against](./SPEC.md#limits) before using
 
 ## Installation
 
+Version 4.0.0 is not released yet. Once released:
+
 ```sh
 npm install @pawells/react-federation-core react
 # to build remote modules
