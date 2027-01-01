@@ -4,7 +4,7 @@ One entry point, `@pawells/react-auth`. Peer: `react` 19. Dependency: `oidc-clie
 
 ## `AuthProvider`
 
-Props (`AuthProviderProps`) are `KeycloakAuthConfig` plus `children`. They are read on the first render only.
+Props (`AuthProviderProps`) are `KeycloakAuthConfig` plus `children`. They are read on the first render only, except `onSigninCallback`: the newest one is used.
 
 | Field                                            | Meaning                                                                                                                     |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |

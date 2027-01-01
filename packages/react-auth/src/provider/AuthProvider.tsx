@@ -38,7 +38,7 @@ const signedIn = (user: User | null): AuthState => ({
 	error: null,
 });
 
-/** Props are read on the first render only. */
+/** Props are read on the first render only, except `onSigninCallback`: the newest one is used. */
 export function AuthProvider({ children, ...config }: AuthProviderProps) {
 	const [session] = useState(() => createSession(config));
 	const [state, setState] = useState<AuthState>({ isAuthenticated: false, isLoading: true, user: null, error: null });

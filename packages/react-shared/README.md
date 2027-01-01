@@ -7,6 +7,8 @@ MUI-based React components, notifications, an inactivity warning and an optional
 
 ## Installation
 
+Version 4.0.0 is not released yet. Once released:
+
 ```sh
 npm install @pawells/react-shared react react-dom @mui/material @emotion/react @emotion/styled
 # only for the Voronoi background

@@ -18,6 +18,8 @@ Not released yet.
 
 ## Installation
 
+Once released:
+
 ```sh
 npm install @pawells/react-shared
 npm install @pawells/react-auth
