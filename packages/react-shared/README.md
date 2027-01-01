@@ -7,10 +7,10 @@ MUI-based React components, notifications, an inactivity warning and an optional
 
 ## Installation
 
-Version 4.0.0 is not released yet. Once released:
+Only dev builds of 4.0.0 are published so far. Without `@dev` you get an empty placeholder.
 
 ```sh
-npm install @pawells/react-shared react react-dom @mui/material @emotion/react @emotion/styled
+npm install @pawells/react-shared@dev react react-dom @mui/material @emotion/react @emotion/styled
 # only for the Voronoi background
 npm install d3-delaunay
 ```

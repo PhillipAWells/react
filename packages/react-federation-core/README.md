@@ -9,10 +9,10 @@ Read [what verification does not protect against](./SPEC.md#limits) before using
 
 ## Installation
 
-Version 4.0.0 is not released yet. Once released:
+Only dev builds of 4.0.0 are published so far. Without `@dev` you get an empty placeholder.
 
 ```sh
-npm install @pawells/react-federation-core react
+npm install @pawells/react-federation-core@dev react
 # to build remote modules
 npm install --save-dev vite
 ```

@@ -7,10 +7,10 @@ OpenID Connect Authorization Code + PKCE authentication for React, built on [`oi
 
 ## Installation
 
-Version 4.0.0 is not released yet. Once released:
+Only dev builds of 4.0.0 are published so far. Without `@dev` you get an empty placeholder.
 
 ```sh
-npm install @pawells/react-auth react
+npm install @pawells/react-auth@dev react
 ```
 
 Requires React 19 and Node 22 or later. ESM only.

@@ -8,7 +8,7 @@ Shared React components, authentication and module federation utilities.
 [![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-PhillipAWells-ea4aaa)](https://github.com/sponsors/PhillipAWells)
 
-Not released yet.
+There is no stable release of 4.0.0 yet, only dev builds.
 
 | Package | Contents |
 | --- | --- |
@@ -18,12 +18,12 @@ Not released yet.
 
 ## Installation
 
-Once released:
+Install the dev build. Without `@dev` you get an empty placeholder until the first release.
 
 ```sh
-npm install @pawells/react-shared
-npm install @pawells/react-auth
-npm install @pawells/react-federation-core
+npm install @pawells/react-shared@dev
+npm install @pawells/react-auth@dev
+npm install @pawells/react-federation-core@dev
 ```
 
 Each package lists its peer dependencies in its README. React 19 and Node 22 or later.
